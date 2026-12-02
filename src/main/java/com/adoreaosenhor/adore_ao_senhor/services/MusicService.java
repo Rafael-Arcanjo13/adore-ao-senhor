@@ -18,9 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class MusicService {
@@ -71,12 +69,24 @@ public class MusicService {
                         "Música não encontrada ou não pertence à sua instituição."
                 ));
 
-        boolean alreadyAssociated = userMusicRepository.existsByUserIdAndMusicId(authenticatedUser.getId(), musicId);
+        Optional<UserMusic> existingAssociation =
+                userMusicRepository.findByUserIdAndMusicId(
+                        authenticatedUser.getId(),
+                        musicId
+                );
 
-        if (alreadyAssociated) {
-            throw new DuplicateMusicException(
-                    "Essa música já está no seu catálogo pessoal."
-            );
+        if (existingAssociation.isPresent()) {
+            UserMusic userMusic = existingAssociation.get();
+
+            if (userMusic.getActive()) {
+                throw new DuplicateMusicException(
+                        "Essa música já está no seu catálogo pessoal."
+                );
+            }
+
+            userMusic.setActive(true);
+
+            return;
         }
 
         UserMusic userMusic = new UserMusic(authenticatedUser, music);
@@ -110,7 +120,7 @@ public class MusicService {
 
     @Transactional
     public Page<ReadMusicDTO> findMusicsByUser(Long userId, User authenticatedUser, Pageable pageable) {
-        // Criar Get para o Adm/Lider pode consultar as músicas dos integrandes da equipe
+        // Criar Get para o Adm/Lider poder consultar as músicas dos integrandes da equipe (Feito)
 
         Long institutionId = authenticatedUser.getInstituicao().getId();
 
@@ -131,8 +141,33 @@ public class MusicService {
                 new ReadMusicDTO(userMusic.getMusic())
         );
 
-        // garantir também que as músicas retornadas pertençam à mesma instituição.
-        // Você pode fazer isso na própria consulta JPQL, relacionando UserMusic, User e Music.
+        // garantir também que as músicas retornadas pertençam à mesma instituição. (Feito)
+        // Você pode fazer isso na própria consulta JPQL, relacionando UserMusic, User e Music. (Feito)
+
+    }
+
+    @Transactional
+    public void deleteMusic(Long musicId, User authenticatedUser) {
+        Long institutionId = authenticatedUser.getInstituicao().getId();
+
+        UserMusic userMusic = userMusicRepository
+                .findByUserIdAndMusicIdAndMusicInstitutionId(
+                        authenticatedUser.getId(),
+                        musicId,
+                        institutionId
+                )
+                .orElseThrow(() -> new RuntimeException(
+                        "Música não encontrada no seu catálogo pessoal."
+                ));
+
+        if (!userMusic.getActive()) {
+            throw new RuntimeException(
+                    "Essa música já foi removida do seu catálogo pessoal."
+            );
+        }
+
+        userMusic.setActive(false);
+
 
     }
 

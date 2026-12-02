@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UserMusicRepository extends JpaRepository<UserMusic, Long> {
     boolean existsByUserIdAndMusicId(Long user, Long music);
@@ -37,4 +38,8 @@ public interface UserMusicRepository extends JpaRepository<UserMusic, Long> {
     );
 
     Page<UserMusic> findByUserIdAndActiveTrue(Long id, Pageable pageable);
+
+    Optional<UserMusic> findByUserIdAndMusicIdAndMusicInstitutionId(Long id, Long musicId, Long institutionId);
+
+    Optional<UserMusic> findByUserIdAndMusicId(Long id, Long musicId);
 }

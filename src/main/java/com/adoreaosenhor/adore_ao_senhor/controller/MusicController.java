@@ -63,4 +63,11 @@ public class MusicController {
         return ResponseEntity.ok(musics);
     }
 
+    @DeleteMapping("/{musicId}/members/me")
+    public ResponseEntity<Void> deleteMusic(@PathVariable Long musicId, @AuthenticationPrincipal User authenticatedUser) {
+        musicService.deleteMusic(musicId, authenticatedUser);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
