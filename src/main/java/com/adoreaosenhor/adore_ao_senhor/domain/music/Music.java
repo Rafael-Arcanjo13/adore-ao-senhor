@@ -48,6 +48,9 @@ public class Music {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Column(nullable = false)
+    private Boolean active = true;
+
     @OneToMany(mappedBy = "music")
     private Set<UserMusic> users = new HashSet<>();
 
@@ -113,5 +116,11 @@ public class Music {
 
     public void setLinkCifraClub(String linkCifraClub) {
         this.linkCifraClub = linkCifraClub;
+    }
+
+    public Boolean getActive() { return active; }
+
+    public void setActive(Boolean active) {
+        this.active = active;
     }
 }

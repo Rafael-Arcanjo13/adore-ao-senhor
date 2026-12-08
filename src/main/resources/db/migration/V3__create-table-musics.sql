@@ -13,6 +13,8 @@ create table musics (
     created_at timestamp not null,
     updated_at timestamp not null,
 
+    active boolean not null,
+
     primary key(id),
 
     constraint fk_musics_institution

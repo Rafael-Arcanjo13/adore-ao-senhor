@@ -13,7 +13,7 @@ public interface MusicRepository extends JpaRepository<Music, Long> {
 
     Optional<Music> findByInstitutionIdAndNameIgnoreCaseAndComposerIgnoreCase(Long Institution, String name, String composer);
 
-    Page<Music> findByInstitutionId(Long institution, Pageable pageable);
+    Page<Music> findByInstitutionIdAndActiveTrue(Long institution, Pageable pageable);
 
     Optional<Music> findByIdAndInstitutionId(Long musicId, Long institutionId);
 }

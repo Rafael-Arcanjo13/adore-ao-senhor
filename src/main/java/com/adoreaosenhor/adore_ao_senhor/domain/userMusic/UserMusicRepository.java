@@ -42,4 +42,6 @@ public interface UserMusicRepository extends JpaRepository<UserMusic, Long> {
     Optional<UserMusic> findByUserIdAndMusicIdAndMusicInstitutionId(Long id, Long musicId, Long institutionId);
 
     Optional<UserMusic> findByUserIdAndMusicId(Long id, Long musicId);
+
+    List<UserMusic> findAllByMusicIdAndActiveTrue(Long musicId);
 }

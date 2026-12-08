@@ -18,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -43,15 +44,39 @@ public class MusicService {
                 data.composer()
         ).orElse(null);
 
+        // Caso a música ainda não exista
         if (music == null) {
+
             Music newMusic = new Music(data, authenticatedUser.getInstituicao());
+
             music = musicRepository.save(newMusic);
+
+        } else if (!music.getActive()) {
+
+            // Caso a música exista, mas esteja desativada
+            music.setActive(true);
         }
 
-        boolean alreadyAssociated = userMusicRepository.existsByUserIdAndMusicId(authenticatedUser.getId(), music.getId());
+        // Verifica se o usuário já possui uma associação com essa música
+        Optional<UserMusic> existingAssociation =
+                userMusicRepository.findByUserIdAndMusicId(
+                        authenticatedUser.getId(),
+                        music.getId()
+                );
 
-        if (!alreadyAssociated) {
+        if (existingAssociation.isPresent()) {
+
+            UserMusic userMusic = existingAssociation.get();
+
+            if (!userMusic.getActive()) {
+                userMusic.setActive(true);
+            }
+
+        } else {
+
+            // Cria uma nova associação
             UserMusic userMusic = new UserMusic(authenticatedUser, music);
+
             userMusicRepository.save(userMusic);
         }
 
@@ -97,7 +122,7 @@ public class MusicService {
     @Transactional
     public Page<ReadMusicDTO> read(Institution institution, Pageable pageable) {
 
-        return musicRepository.findByInstitutionId(institution.getId(), pageable)
+        return musicRepository.findByInstitutionIdAndActiveTrue(institution.getId(), pageable)
                 .map(ReadMusicDTO::new);
 
     }
@@ -171,4 +196,26 @@ public class MusicService {
 
     }
 
+    @Transactional
+    public void deleteMusicInstitutionById(Long musicId, Institution institution) {
+
+        Long institutionId = institution.getId();
+
+        Music music = musicRepository
+                .findByIdAndInstitutionId(musicId, institutionId)
+                .orElseThrow(() -> new NonExistentMusicException(
+                        "Música não encontrada ou não pertence à sua instituição."
+                ));
+
+        // Busca todas as associações pessoais ativas dessa música
+        List<UserMusic> userMusics =
+                userMusicRepository.findAllByMusicIdAndActiveTrue(music.getId());
+
+        // Desativa todas as associações pessoais
+        userMusics.forEach(userMusic -> userMusic.setActive(false));
+
+        // Desativa a música no catálogo da instituição
+        music.setActive(false);
+
+    }
 }

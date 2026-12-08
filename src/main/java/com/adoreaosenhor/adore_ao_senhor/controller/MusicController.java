@@ -70,4 +70,12 @@ public class MusicController {
         return ResponseEntity.noContent().build();
     }
 
+    @DeleteMapping("/{musicId}")
+    public ResponseEntity<Void> deleteMusicInstitutionById(@AuthenticationPrincipal User authenticatedUser, @PathVariable Long musicId) {
+        Institution institution = authenticatedUser.getInstituicao();
+        musicService.deleteMusicInstitutionById(musicId, institution);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
