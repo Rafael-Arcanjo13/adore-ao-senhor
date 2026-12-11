@@ -128,6 +128,18 @@ public class MusicService {
     }
 
     @Transactional
+    public ReadMusicDTO readMusicById(Institution institution, Long musicId) {
+
+        Music music = musicRepository
+                .findByIdAndInstitutionIdAndActiveTrue(musicId, institution.getId())
+                .orElseThrow(() -> new NonExistentMusicException(
+                        "Música não encontrada ou não pertence à sua instituição."
+                ));
+
+        return new ReadMusicDTO(music);
+    }
+
+    @Transactional
     public Page<ReadMusicDTO> findMyMusics(User authenticatedUser, Pageable pageable) {
         // Criar Get para o proprio usuario consultar suas proprias músicas
 

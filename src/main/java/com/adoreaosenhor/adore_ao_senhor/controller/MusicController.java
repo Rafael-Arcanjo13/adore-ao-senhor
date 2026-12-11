@@ -49,6 +49,14 @@ public class MusicController {
         return ResponseEntity.ok(musics);
     }
 
+    @GetMapping("/{musicId}")
+    public ResponseEntity<ReadMusicDTO> readMusicById(@AuthenticationPrincipal User authenticatedUser, @PathVariable Long musicId) {
+        Institution institution = authenticatedUser.getInstituicao();
+        ReadMusicDTO music = musicService.readMusicById(institution, musicId);
+
+        return ResponseEntity.ok(music);
+    }
+
     @GetMapping("/users/me/musics")
     public ResponseEntity<Page<ReadMusicDTO>> findMyMusics(@AuthenticationPrincipal User authenticatedUser, Pageable pageable) {
         Page<ReadMusicDTO> musics = musicService.findMyMusics(authenticatedUser, pageable);
