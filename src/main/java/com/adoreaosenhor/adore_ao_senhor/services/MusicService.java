@@ -9,6 +9,7 @@ import com.adoreaosenhor.adore_ao_senhor.domain.usuario.User;
 import com.adoreaosenhor.adore_ao_senhor.domain.usuario.UserRepository;
 import com.adoreaosenhor.adore_ao_senhor.dto.music.CreateMusicDTO;
 import com.adoreaosenhor.adore_ao_senhor.dto.music.ReadMusicDTO;
+import com.adoreaosenhor.adore_ao_senhor.dto.music.UpdateMusicDTO;
 import com.adoreaosenhor.adore_ao_senhor.infra.exceptions.DuplicateMusicException;
 import com.adoreaosenhor.adore_ao_senhor.infra.exceptions.InstitutionMemberNotFoundException;
 import com.adoreaosenhor.adore_ao_senhor.infra.exceptions.NonExistentMusicException;
@@ -228,6 +229,27 @@ public class MusicService {
 
         // Desativa a música no catálogo da instituição
         music.setActive(false);
+
+    }
+
+    @Transactional
+    public ReadMusicDTO updateMusic(Long musicId, UpdateMusicDTO data, Institution institution) {
+
+        Music music = musicRepository
+                .findByIdAndInstitutionIdAndActiveTrue(
+                        musicId, institution.getId()
+                )
+                .orElseThrow(() -> new NonExistentMusicException(
+                        "Música não encontrada."
+                ));
+
+        music.setName(data.name());
+        music.setComposer(data.composer());
+        music.setTone(data.tone());
+        music.setLinkYoutube(data.linkYoutube());
+        music.setLinkCifraClub(data.linkCifraClub());
+
+        return new ReadMusicDTO(music);
 
     }
 }

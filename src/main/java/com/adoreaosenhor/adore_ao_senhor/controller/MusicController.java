@@ -5,6 +5,7 @@ import com.adoreaosenhor.adore_ao_senhor.domain.music.Music;
 import com.adoreaosenhor.adore_ao_senhor.domain.usuario.User;
 import com.adoreaosenhor.adore_ao_senhor.dto.music.CreateMusicDTO;
 import com.adoreaosenhor.adore_ao_senhor.dto.music.ReadMusicDTO;
+import com.adoreaosenhor.adore_ao_senhor.dto.music.UpdateMusicDTO;
 import com.adoreaosenhor.adore_ao_senhor.services.MusicService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,6 +85,14 @@ public class MusicController {
         musicService.deleteMusicInstitutionById(musicId, institution);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{musicId}")
+    public ResponseEntity<ReadMusicDTO> updateMusic(@PathVariable Long musicId, @RequestBody @Valid UpdateMusicDTO data, @AuthenticationPrincipal User authenticatedUser) {
+        Institution institution = authenticatedUser.getInstituicao();
+        ReadMusicDTO music = musicService.updateMusic(musicId, data, institution);
+
+        return ResponseEntity.ok(music);
     }
 
 }
