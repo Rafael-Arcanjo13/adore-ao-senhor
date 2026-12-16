@@ -10,6 +10,8 @@ import com.adoreaosenhor.adore_ao_senhor.domain.usuario.UserRepository;
 import com.adoreaosenhor.adore_ao_senhor.dto.music.CreateMusicDTO;
 import com.adoreaosenhor.adore_ao_senhor.dto.music.ReadMusicDTO;
 import com.adoreaosenhor.adore_ao_senhor.dto.music.UpdateMusicDTO;
+import com.adoreaosenhor.adore_ao_senhor.dto.userMusic.ReadPersonalMusicDTO;
+import com.adoreaosenhor.adore_ao_senhor.dto.userMusic.UpdatePersonalMusicDTO;
 import com.adoreaosenhor.adore_ao_senhor.infra.exceptions.DuplicateMusicException;
 import com.adoreaosenhor.adore_ao_senhor.infra.exceptions.InstitutionMemberNotFoundException;
 import com.adoreaosenhor.adore_ao_senhor.infra.exceptions.NonExistentMusicException;
@@ -141,7 +143,7 @@ public class MusicService {
     }
 
     @Transactional
-    public Page<ReadMusicDTO> findMyMusics(User authenticatedUser, Pageable pageable) {
+    public Page<ReadPersonalMusicDTO> findMyMusics(User authenticatedUser, Pageable pageable) {
         // Criar Get para o proprio usuario consultar suas proprias músicas
 
         Page<UserMusic> userMusics =
@@ -150,9 +152,7 @@ public class MusicService {
                         pageable
                 );
 
-        return userMusics.map(userMusic ->
-                new ReadMusicDTO(userMusic.getMusic())
-        );
+        return userMusics.map(ReadPersonalMusicDTO::new);
 
     }
 
@@ -251,5 +251,31 @@ public class MusicService {
 
         return new ReadMusicDTO(music);
 
+    }
+
+    @Transactional
+    public ReadPersonalMusicDTO updateMusicPersonalTonality(Long musicId, UpdatePersonalMusicDTO data, User authenticatedUser) {
+
+        Long institutionId = authenticatedUser.getInstituicao().getId();
+
+        UserMusic userMusic =
+                userMusicRepository.findByUserIdAndMusicIdAndMusicInstitutionId(
+                        authenticatedUser.getId(),
+                        musicId,
+                        institutionId
+                )
+                        .orElseThrow(() -> new NonExistentMusicException(
+                                "Música não encontrada no seu catálogo pessoal."
+                        ));
+
+        if (!userMusic.getActive()) {
+            throw new NonExistentMusicException(
+                    "Essa música não está ativa no seu catálogo pessoal."
+            );
+        }
+
+        userMusic.setTone_of_user(data.tone_of_user());
+
+        return new ReadPersonalMusicDTO(userMusic);
     }
 }

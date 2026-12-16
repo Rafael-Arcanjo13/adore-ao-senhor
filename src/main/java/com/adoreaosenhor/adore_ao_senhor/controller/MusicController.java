@@ -6,6 +6,8 @@ import com.adoreaosenhor.adore_ao_senhor.domain.usuario.User;
 import com.adoreaosenhor.adore_ao_senhor.dto.music.CreateMusicDTO;
 import com.adoreaosenhor.adore_ao_senhor.dto.music.ReadMusicDTO;
 import com.adoreaosenhor.adore_ao_senhor.dto.music.UpdateMusicDTO;
+import com.adoreaosenhor.adore_ao_senhor.dto.userMusic.ReadPersonalMusicDTO;
+import com.adoreaosenhor.adore_ao_senhor.dto.userMusic.UpdatePersonalMusicDTO;
 import com.adoreaosenhor.adore_ao_senhor.services.MusicService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.PublicKey;
 import java.util.List;
 
 @RestController
@@ -59,8 +62,8 @@ public class MusicController {
     }
 
     @GetMapping("/users/me/musics")
-    public ResponseEntity<Page<ReadMusicDTO>> findMyMusics(@AuthenticationPrincipal User authenticatedUser, Pageable pageable) {
-        Page<ReadMusicDTO> musics = musicService.findMyMusics(authenticatedUser, pageable);
+    public ResponseEntity<Page<ReadPersonalMusicDTO>> findMyMusics(@AuthenticationPrincipal User authenticatedUser, Pageable pageable) {
+        Page<ReadPersonalMusicDTO> musics = musicService.findMyMusics(authenticatedUser, pageable);
 
         return ResponseEntity.ok(musics);
     }
@@ -93,6 +96,17 @@ public class MusicController {
         ReadMusicDTO music = musicService.updateMusic(musicId, data, institution);
 
         return ResponseEntity.ok(music);
+    }
+
+    @PatchMapping("/{musicId}/members/me")
+    public ResponseEntity<ReadPersonalMusicDTO> updatePersonalTonality(@PathVariable Long musicId, @RequestBody @Valid UpdatePersonalMusicDTO data, @AuthenticationPrincipal User authenticatedUser) {
+
+        ReadPersonalMusicDTO userMusic = musicService.updateMusicPersonalTonality(
+                musicId, data, authenticatedUser
+        );
+
+        return ResponseEntity.ok(userMusic);
+
     }
 
 }
