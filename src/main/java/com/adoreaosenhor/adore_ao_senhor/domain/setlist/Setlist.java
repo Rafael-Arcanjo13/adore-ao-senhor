@@ -2,6 +2,7 @@ package com.adoreaosenhor.adore_ao_senhor.domain.setlist;
 
 import com.adoreaosenhor.adore_ao_senhor.domain.music.Tonality;
 import com.adoreaosenhor.adore_ao_senhor.domain.setlistMusic.SetlistMusic;
+import com.adoreaosenhor.adore_ao_senhor.dto.setlist.CreateSetlistDTO;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -28,7 +29,6 @@ public class Setlist {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
     private String description;
 
     @CreationTimestamp
@@ -40,17 +40,21 @@ public class Setlist {
     private LocalDateTime updatedAt;
 
     @Column(nullable = false)
-    private Boolean active;
+    private Boolean active = true;
 
     @OneToMany(mappedBy = "setlist")
     private Set<SetlistMusic> musics = new HashSet<>();
 
-    public Setlist(String name, String description, LocalDateTime createdAt, LocalDateTime updatedAt, Boolean active) {
+    public Setlist(String name, String description, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.name = name;
         this.description = description;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
-        this.active = active;
+    }
+
+    public Setlist(CreateSetlistDTO data) {
+        this.name = data.name();
+        this.description = data.description();
     }
 
     public Long getId() {
@@ -99,5 +103,13 @@ public class Setlist {
 
     public void setActive(Boolean active) {
         this.active = active;
+    }
+
+    public Set<SetlistMusic> getMusics() {
+        return musics;
+    }
+
+    public void setMusics(Set<SetlistMusic> musics) {
+        this.musics = musics;
     }
 }

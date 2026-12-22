@@ -35,7 +35,13 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(InstitutionMemberNotFoundException.class)
-    private ResponseEntity<RestErrorMessage> DuplicateMusicException(InstitutionMemberNotFoundException exception) {
+    private ResponseEntity<RestErrorMessage> InstitutionMemberNotFoundException(InstitutionMemberNotFoundException exception) {
+        RestErrorMessage threatResponse = new RestErrorMessage(HttpStatus.NOT_FOUND, exception.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(threatResponse);
+    }
+
+    @ExceptionHandler(DuplicateSetlistException.class)
+    public ResponseEntity<RestErrorMessage> DuplicateSetlistException(DuplicateSetlistException exception) {
         RestErrorMessage threatResponse = new RestErrorMessage(HttpStatus.NOT_FOUND, exception.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(threatResponse);
     }

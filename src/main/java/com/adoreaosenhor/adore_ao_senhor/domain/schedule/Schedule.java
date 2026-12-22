@@ -47,7 +47,7 @@ public class Schedule {
     private LocalDateTime updatedAt;
 
     @Column(nullable = false)
-    private Boolean active;
+    private Boolean active = true;
 
 
 }

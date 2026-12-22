@@ -45,6 +45,7 @@ public class SecurityConfigurations {
                     req.requestMatchers(HttpMethod.POST, "/user/{id}").hasRole("ADMIN");
                     req.requestMatchers(HttpMethod.GET, "/music/{userId}/musics").hasRole("LEADER");
                     req.requestMatchers(HttpMethod.DELETE, "/music/{musicId}").hasRole("ADMIN");
+                    req.requestMatchers(HttpMethod.POST, "/setlists").hasRole("LEADER");
                     req.anyRequest().authenticated();
                 })
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)

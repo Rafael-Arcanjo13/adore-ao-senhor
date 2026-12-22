@@ -58,9 +58,9 @@ public class SetlistMusic {
     private String observation;
 
     @Column(nullable = false)
-    private Boolean active;
+    private Boolean active = true;
 
-    public SetlistMusic(Setlist setlist, Music music, User singer, LocalDateTime createdAt, LocalDateTime updatedAt, Integer executionOrder, String observation, Boolean active) {
+    public SetlistMusic(Setlist setlist, Music music, User singer, LocalDateTime createdAt, LocalDateTime updatedAt, Integer executionOrder, String observation) {
         this.setlist = setlist;
         this.music = music;
         this.singer = singer;
@@ -68,7 +68,6 @@ public class SetlistMusic {
         this.updatedAt = updatedAt;
         this.executionOrder = executionOrder;
         this.observation = observation;
-        this.active = true;
     }
 
     public Long getId() {
