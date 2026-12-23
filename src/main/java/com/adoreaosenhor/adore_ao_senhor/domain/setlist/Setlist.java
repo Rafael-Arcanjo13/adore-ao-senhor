@@ -1,5 +1,6 @@
 package com.adoreaosenhor.adore_ao_senhor.domain.setlist;
 
+import com.adoreaosenhor.adore_ao_senhor.domain.instituicao.Institution;
 import com.adoreaosenhor.adore_ao_senhor.domain.music.Tonality;
 import com.adoreaosenhor.adore_ao_senhor.domain.setlistMusic.SetlistMusic;
 import com.adoreaosenhor.adore_ao_senhor.dto.setlist.CreateSetlistDTO;
@@ -45,6 +46,10 @@ public class Setlist {
     @OneToMany(mappedBy = "setlist")
     private Set<SetlistMusic> musics = new HashSet<>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "institution_id", nullable = false)
+    private Institution institution;
+
     public Setlist(String name, String description, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.name = name;
         this.description = description;
@@ -52,9 +57,10 @@ public class Setlist {
         this.updatedAt = updatedAt;
     }
 
-    public Setlist(CreateSetlistDTO data) {
+    public Setlist(CreateSetlistDTO data, Institution institution) {
         this.name = data.name();
         this.description = data.description();
+        this.institution = institution;
     }
 
     public Long getId() {

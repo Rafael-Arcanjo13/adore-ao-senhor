@@ -1,5 +1,6 @@
 package com.adoreaosenhor.adore_ao_senhor.services;
 
+import com.adoreaosenhor.adore_ao_senhor.domain.instituicao.Institution;
 import com.adoreaosenhor.adore_ao_senhor.domain.setlist.Setlist;
 import com.adoreaosenhor.adore_ao_senhor.domain.setlist.SetlistRepository;
 import com.adoreaosenhor.adore_ao_senhor.domain.usuario.User;
@@ -22,24 +23,19 @@ public class SetlistService {
     @Transactional
     public ReadSetlistDTO create(CreateSetlistDTO data, User authenticatedUser) {
 
-        Long institutionId = authenticatedUser.getInstituicao().getId();
+        Institution institution = authenticatedUser.getInstituicao();
 
-        Optional<Setlist> existingSetlist =
-                setlistRepository.findByNameIgnoreCase(
+        Boolean alreadyExist =
+                setlistRepository.existsByInstitutionIdAndNameIgnoreCase(
+                        institution.getId(),
                         data.name()
                 );
 
-        if (existingSetlist.isPresent()) {
-            Setlist setlist = existingSetlist.get();
-
-            if (setlist.getActive()) {
-                throw new DuplicateSetlistException();
-            }
-
-            setlist.setActive(true);
+        if (alreadyExist) {
+            throw new DuplicateSetlistException();
         }
 
-        Setlist setlist = new Setlist(data);
+        Setlist setlist = new Setlist(data, institution);
 
         setlistRepository.save(setlist);
 
